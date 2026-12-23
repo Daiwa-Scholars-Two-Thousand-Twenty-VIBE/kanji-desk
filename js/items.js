@@ -554,7 +554,25 @@
     return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
   }
 
+  // ---------- pace ----------
+  // Items answered right first time, but slowly: over 8 seconds, and over twice the middle time of
+  // the right answers in the session. list: [{ ms, missed, ... }], slowest first in the result.
+  const SLOW_MS = 8000;
+  function slow(list) {
+    const right = list.filter((x) => !x.missed && x.ms > 0);
+    const over = Math.max(SLOW_MS, 2 * median(right.map((x) => x.ms)));
+    return right.filter((x) => x.ms > over).sort((x, y) => y.ms - x.ms);
+  }
+  // Minutes for `count` items at your recent pace here (reading the notes included). 15 seconds an
+  // item until there are 10 to go by.
+  function minutesFor(count, history = []) {
+    const xs = history.filter((h) => h.mode === "reviews" && h.spent > 0).slice(-200).map((h) => h.spent);
+    const each = xs.length >= 10 ? xs.reduce((a, b) => a + b, 0) / xs.length : 15e3;
+    return Math.max(1, Math.round((count * each) / 60e3));
+  }
+
   return {
+    slow, minutesFor,
     STAGE_NAMES, stageGroup, INTERVAL_HOURS, REVIEW_ORDERS, LESSON_ORDERS, HOUR,
     mulberry32, shuffle, apply, buildModel, usable, synonymsFor, entryOf,
     reviewsDue, lessonsAvailable, overdue, orderReviews, filterReviews, orderLessons,

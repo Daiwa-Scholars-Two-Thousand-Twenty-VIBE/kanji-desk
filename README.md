@@ -44,11 +44,28 @@ There is also a demo with made-up items (the **Try the demo first** button). It 
 | **Stats**: a year heatmap of reviews done here or lessons on any device, with streak and busiest day. Time on each level and your median, and time so far on the level you are on. Reviews per day for the week ahead | Heatmap, Level Duration 2 |
 | Next 24 hours forecast, level progress, SRS counts, search by kanji, kana, romaji or English. The forecast and the week ahead have a **Total / Type / SRS stage** toggle that stacks each bar by radicals, kanji and vocabulary, or by Apprentice, Guru, Master and Enlightened, in WaniKani's colours | the dashboard, Ultimate Timeline |
 | **Offline**: answers made offline are kept and sent, with the time you really answered, when you are back online. Installable on a phone or desktop | Flaming Durtles |
-| Light and dark themes | |
+| **Level sheet**: every radical, kanji and word at your level as a square: solid at Guru, four pips on the way there, dashed in lessons, bare when locked | Dashboard Level Progress Detail |
+| **Pace**: the summary shows your typical answer time and the items you got right but slowly, with a button to practise them or the missed ones. The home screen says how long a session will take | |
+| **Question typeface**: gothic, mincho (books and the JLPT), pen, or a different one each time | Jitai |
+| **Three looks**: the practice sheet, the classic design, and a plain grey one for the office. Light and dark for each | |
 
 The heatmap's review count only knows reviews done in Kanji Desk in that browser. WaniKani no longer lets apps download past reviews, so reviews done on the site, on your phone or in another browser do not show. Lessons are complete, since they come from your assignments.
 
-Keys in a session: **Enter** answers and moves on · **Backspace** retypes · **+** / **−** marks right or wrong · **F** item info for what has been asked, **F** again for everything (the half still to answer too), **F** once more to close · **E** everything straight away · **J** audio. In lessons: **← →** move · **Enter** next · **J** audio · **Q** quiz.
+Keys on the home screen: **R** reviews · **L** lessons · **/** search (from any screen).
+
+Keys in a session: **Enter** answers and moves on · **Backspace** retypes · **+** / **−** marks right or wrong · **F** item info for what has been asked, **F** again for everything (the half still to answer too), **F** once more to close · **E** everything straight away · **J** audio · **↑ ↓** scroll the info. In lessons: **← →** move · **Enter** next · **J** audio · **Q** quiz.
+
+## The design
+
+Squared practice paper. Every item is a square, a word takes one square per character, and the question sits on the same paper, large. The colours are WaniKani's own: radical blue, kanji pink, vocabulary purple, and its stage colours. On a wide screen the question stays on the left and the notes open on the right, so nothing moves. All of it is `css/style.css`.
+
+**Settings → Look** switches between:
+
+- **Practice sheet**: the design above.
+- **Classic**: the design before 23 Dec 2026, one column of white cards.
+- **Plain**: grey text on white, small characters, no brand colours, and the tab says "Reference". Adding `?plain` to the address turns it on for that browser (`?plain=0` turns it off).
+
+The choice stays in that browser. `js/look.js` applies it before the first paint.
 
 ## How it talks to WaniKani
 
@@ -78,6 +95,10 @@ No relay is needed: the page only talks to `api.wanikani.com` and `files.wanikan
 
 The pitch list (3 MB, under 1 MB compressed) is only fetched the first time you open a word, then served from the browser cache.
 
+## Fonts
+
+`fonts/` holds cut-down copies of M PLUS Rounded 1c (headings and numbers), Klee One (pen) and Shippori Mincho, all under the SIL Open Font License (`fonts/OFL-*.txt`). The last two are only fetched when the typeface setting needs them. `tools/build_fonts.py` rebuilds them.
+
 ## Running it yourself
 
 There is no build step. Serve the folder (IndexedDB and offline mode need `http://localhost` or https, not `file://`):
@@ -96,16 +117,17 @@ After changing any file the offline cache serves, bump `SHELL` in `sw.js` so pho
 
 | Path | What it is |
 |---|---|
+| `js/look.js` | The three looks, applied before the first paint (tested) |
 | `js/check.js` | Answer checking: meanings, readings, typo tolerance, shakes (pure functions, tested) |
 | `js/session.js` | One quiz session: queue, retype and mark, wrap-up, back-to-back, miss counts (pure, tested) |
-| `js/items.js` | Due reviews, lessons, orders and filters, caps, forecast, level progress, similar kanji, shared radicals, leeches, search (pure, tested) |
+| `js/items.js` | Due reviews, lessons, orders and filters, caps, forecast, level progress, similar kanji, shared radicals, leeches, search, pace (pure, tested) |
 | `js/wk.js` | The API client, sync and outbox (tested with a fake `fetch`) |
 | `js/store.js` | IndexedDB cache, or memory for the demo |
 | `js/demo.js` | The made-up demo items, also used by the tests |
 | `js/app.js` | The screens |
 | `sw.js` | Offline support |
 | `vendor/wanakana.min.js` | WanaKana 5.3.1 (MIT) for romaji-to-kana typing |
-| `tests/` | `test_check.mjs`, `test_session.mjs`, `test_items.mjs`, `test_wk.mjs` |
+| `tests/` | `test_check.mjs`, `test_session.mjs`, `test_items.mjs`, `test_wk.mjs`, `test_extras.mjs`, `test_look.mjs`, `test_pace.mjs` |
 
 ## Notes
 
